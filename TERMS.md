@@ -118,6 +118,5 @@ These Terms are governed by the laws of Spain, without regard to conflict of law
 
 For questions about these Terms, contact:
 
-
-Email: diegocerratos@gmail.com 
+Email: diegocerratos@gmail.com
 Website: {{WEBSITE_URL}}

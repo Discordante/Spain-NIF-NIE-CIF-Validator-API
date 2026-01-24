@@ -2,7 +2,7 @@ name: Release
 
 on:
   workflow_run:
-    workflows: ["CI"]
+    workflows: ['CI']
     branches: [main]
     types: [completed]
 
@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 env:
-  NODE_VERSION: "24.10.0"
+  NODE_VERSION: '24.10.0'
 
 jobs:
   release:
