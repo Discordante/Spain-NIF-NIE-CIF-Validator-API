@@ -1,14 +1,16 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, VersioningType } from '@nestjs/common';
+import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
 
 type SpainDocumentType = 'NIF' | 'NIE' | 'CIF' | 'UNKNOWN';
 
-interface HealthResponse {
-  status: 'ok';
-  timestamp: string;
+interface HealthCheckResponse {
+  status: 'ok' | 'error';
+  info: Record<string, unknown>;
+  error: Record<string, unknown>;
+  details: Record<string, unknown>;
 }
 
 interface ValidationResponse {
@@ -45,6 +47,7 @@ describe('Spain NIF NIE CIF Validator API (e2e)', () => {
       type: VersioningType.URI,
       defaultVersion: '1',
     });
+
     await app.init();
   });
 
@@ -52,16 +55,20 @@ describe('Spain NIF NIE CIF Validator API (e2e)', () => {
     await app.close();
   });
 
-  describe('GET /v1/health', () => {
+  describe('GET /health', () => {
     it('should return health status', () => {
       return request(app.getHttpServer())
-        .get('/v1/health')
+        .get('/health')
         .expect(200)
         .expect((res: { body: unknown }) => {
-          const body = res.body as HealthResponse;
+          const body = res.body as HealthCheckResponse;
 
           expect(body.status).toBe('ok');
-          expect(body.timestamp).toBeDefined();
+          expect(body.details).toBeDefined();
+
+          expect(body.details).toHaveProperty('memory_heap');
+          expect(body.details).toHaveProperty('memory_rss');
+          expect(body.details).toHaveProperty('disk');
         });
     });
   });
