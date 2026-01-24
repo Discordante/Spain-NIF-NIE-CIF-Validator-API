@@ -15,7 +15,7 @@ export class RapidApiGuard implements CanActivate {
     }
 
     // Production mode - validate RapidAPI proxy secret
-    const proxySecret = request.headers['x-rapidapi-proxy-secret'];
+    const proxySecret = request.headers['x-rapidapi-key'];
 
     if (proxySecret !== expectedSecret) {
       throw new ForbiddenException('Access denied. This API is only accessible through RapidAPI.');
