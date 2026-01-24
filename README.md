@@ -1,98 +1,296 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Spain NIF NIE CIF Validator API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+[![CI](https://github.com/YOUR_USERNAME/spain-nif-nie-cif-validator-api/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR_USERNAME/spain-nif-nie-cif-validator-api/actions/workflows/ci.yml)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D18.0.0-brightgreen)](https://nodejs.org/)
+[![NestJS](https://img.shields.io/badge/NestJS-11.x-red)](https://nestjs.com/)
+[![License](https://img.shields.io/badge/license-Private-blue)]()
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+A simple, reliable, and fast API to validate Spanish fiscal identifiers: **NIF**, **NIE**, and **CIF**.
 
-## Description
+## Features
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- **Fast**: Responses in milliseconds (no external dependencies)
+- **Deterministic**: Same input always produces the same output
+- **Normalizes input**: Handles spaces, hyphens, dots, and lowercase automatically
+- **Consistent JSON responses**: Always returns the same schema
+- **API Versioning**: Versioned endpoints (`/v1/...`)
+- **Swagger documentation**: Interactive API docs at `/docs`
+- **RapidAPI ready**: Built-in security to ensure requests come from RapidAPI gateway
+- **CI/CD**: GitHub Actions for lint, test, and build
 
-## Project setup
+## ID Types Supported
 
-```bash
-$ npm install
+| Type | Description | Format | Example |
+|------|-------------|--------|---------|
+| **NIF** | Numero de Identificacion Fiscal | 8 digits + 1 control letter | `12345678Z` |
+| **NIE** | Numero de Identidad de Extranjero | X/Y/Z + 7 digits + 1 control letter | `X1234567L` |
+| **CIF** | Codigo de Identificacion Fiscal | Letter + 7 digits + control (letter or digit) | `A58818501` |
+
+## Endpoints
+
+### GET /v1/health
+
+Health check endpoint for monitoring.
+
+**Response:**
+```json
+{
+  "status": "ok",
+  "timestamp": "2024-01-15T10:30:00.000Z"
+}
 ```
 
-## Compile and run the project
+### GET /v1/validate
 
-```bash
-# development
-$ npm run start
+Validates a Spanish fiscal identifier.
 
-# watch mode
-$ npm run start:dev
+**Parameters:**
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | string | Yes | The fiscal ID to validate |
 
-# production mode
-$ npm run start:prod
+**Success Response (200):**
+```json
+{
+  "input": "12345678Z",
+  "normalized": "12345678Z",
+  "country": "ES",
+  "type": "NIF",
+  "valid": true,
+  "reason": "OK"
+}
 ```
 
-## Run tests
+**Error Response (400):**
+```json
+{
+  "statusCode": 400,
+  "error": "Bad Request",
+  "message": "Missing required parameter: value",
+  "timestamp": "2024-01-15T10:30:00.000Z",
+  "path": "/v1/validate"
+}
+```
+
+**Response fields:**
+| Field | Type | Description |
+|-------|------|-------------|
+| `input` | string | Original value sent by the user |
+| `normalized` | string | Normalized value (uppercase, no spaces/hyphens) |
+| `country` | string | Always `"ES"` |
+| `type` | string | `"NIF"`, `"NIE"`, `"CIF"`, or `"UNKNOWN"` |
+| `valid` | boolean | Whether the ID is valid |
+| `reason` | string | Human-readable validation result |
+
+## Usage Examples
+
+### Valid NIF
+```bash
+curl "http://localhost:3000/v1/validate?value=12345678Z"
+```
+```json
+{
+  "input": "12345678Z",
+  "normalized": "12345678Z",
+  "country": "ES",
+  "type": "NIF",
+  "valid": true,
+  "reason": "OK"
+}
+```
+
+### Valid NIE with normalization
+```bash
+curl "http://localhost:3000/v1/validate?value=x-1234567-l"
+```
+```json
+{
+  "input": "x-1234567-l",
+  "normalized": "X1234567L",
+  "country": "ES",
+  "type": "NIE",
+  "valid": true,
+  "reason": "OK"
+}
+```
+
+### Valid CIF
+```bash
+curl "http://localhost:3000/v1/validate?value=A58818501"
+```
+```json
+{
+  "input": "A58818501",
+  "normalized": "A58818501",
+  "country": "ES",
+  "type": "CIF",
+  "valid": true,
+  "reason": "OK"
+}
+```
+
+### Invalid NIF (wrong control letter)
+```bash
+curl "http://localhost:3000/v1/validate?value=12345678A"
+```
+```json
+{
+  "input": "12345678A",
+  "normalized": "12345678A",
+  "country": "ES",
+  "type": "NIF",
+  "valid": false,
+  "reason": "Invalid control letter"
+}
+```
+
+## Project Structure
+
+```
+src/
+├── app.module.ts                    # Main module
+├── main.ts                          # Entry point with Swagger config
+├── common/
+│   └── dto/
+│       └── error-response.dto.ts    # Error response DTO
+├── filters/
+│   └── http-exception.filter.ts     # Global exception handler
+├── guards/
+│   └── rapidapi.guard.ts            # RapidAPI security guard
+└── validator/
+    ├── validator.module.ts          # Validator module
+    ├── validator.controller.ts      # Endpoints
+    ├── validator.service.ts         # Validation logic
+    ├── validator.service.spec.ts    # Unit tests
+    └── dto/
+        └── validation-response.dto.ts
+```
+
+## Development
+
+### Prerequisites
+
+- Node.js 18+
+- npm
+
+### Installation
 
 ```bash
-# unit tests
-$ npm run test
+npm install
+```
 
-# e2e tests
-$ npm run test:e2e
+### Running locally
 
-# test coverage
-$ npm run test:cov
+```bash
+# Development mode (with hot reload)
+npm run start:dev
+
+# Production mode
+npm run build
+npm run start:prod
+```
+
+The API will be available at `http://localhost:3000`
+
+- Swagger documentation: `http://localhost:3000/docs`
+- Health check: `http://localhost:3000/v1/health`
+- Validate: `http://localhost:3000/v1/validate?value=12345678Z`
+
+### Available Scripts
+
+```bash
+npm run start:dev     # Development with hot reload
+npm run build         # Build for production
+npm run start:prod    # Run production build
+npm test              # Unit tests
+npm run test:e2e      # E2E tests
+npm run test:all      # All tests
+npm run test:cov      # Test coverage
+npm run lint          # Lint and fix
+npm run lint:check    # Lint check only
+npm run format        # Format code
+npm run format:check  # Format check only
+npm run typecheck     # TypeScript check
 ```
 
 ## Deployment
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+### Environment Variables
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `PORT` | Server port | `3000` |
+| `RAPIDAPI_PROXY_SECRET` | RapidAPI proxy secret for security | (none - allows all requests) |
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+### RapidAPI Security
+
+When deployed, set the `RAPIDAPI_PROXY_SECRET` environment variable to match the proxy secret configured in your RapidAPI listing. This ensures only requests from RapidAPI gateway are accepted.
+
+Without this variable set, all requests are allowed (useful for development).
+
+### Render Deployment
+
+This project includes a `render.yaml` for automatic deployment on Render:
+
+1. Push to GitHub
+2. Connect your repo to Render
+3. Render will auto-deploy on every push to `main`
+4. Set `RAPIDAPI_PROXY_SECRET` in Render environment variables
+
+### Docker deployment
+
+```dockerfile
+FROM node:20-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY dist ./dist
+ENV NODE_ENV=production
+EXPOSE 3000
+CMD ["node", "dist/main"]
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+Build and run:
+```bash
+npm run build
+docker build -t spain-validator-api .
+docker run -p 3000:3000 -e RAPIDAPI_PROXY_SECRET=your-secret spain-validator-api
+```
 
-## Resources
+## RapidAPI Listing
 
-Check out a few resources that may come in handy when working with NestJS:
+When listing on RapidAPI:
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+1. Set your backend URL (e.g., `https://your-api.example.com`)
+2. Configure the proxy secret in RapidAPI settings
+3. Set the same secret as `RAPIDAPI_PROXY_SECRET` in your deployment
 
-## Support
+RapidAPI will handle:
+- API key authentication
+- Rate limiting per plan
+- Billing and subscriptions
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+## Validation Reasons
 
-## Stay in touch
+| Reason | Description |
+|--------|-------------|
+| `OK` | The ID is valid |
+| `Invalid length` | Input too short or too long |
+| `Unrecognized format` | Input doesn't match NIF/NIE/CIF patterns |
+| `Invalid control letter` | Control character doesn't match (NIF/NIE) |
+| `Invalid control character` | Control character doesn't match (CIF) |
+| `Invalid NIE prefix` | NIE doesn't start with X, Y, or Z |
+| `Invalid organization type` | CIF has invalid first letter |
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Run tests: `npm run test:all`
+5. Run lint: `npm run lint`
+6. Submit a pull request
 
 ## License
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+UNLICENSED - Private use only
