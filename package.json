@@ -9,12 +9,12 @@
   "license": "UNLICENSED",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/<your-user>/<your-repo>.git"
+    "url": "https://github.com/Discordante/Spain-NIF-NIE-CIF-Validator-API"
   },
   "bugs": {
-    "url": "https://github.com/<your-user>/<your-repo>/issues"
+    "url": "https://github.com/Discordante/Spain-NIF-NIE-CIF-Validator-API/issues"
   },
-  "homepage": "https://github.com/<your-user>/<your-repo>#readme",
+  "homepage": "https://github.com/Discordante/Spain-NIF-NIE-CIF-Validator-API#readme",
   "keywords": [
     "spain",
     "nif",
