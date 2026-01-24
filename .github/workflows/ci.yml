@@ -1,6 +1,7 @@
 name: CI
 
 on:
+  workflow_dispatch:
   pull_request:
     branches: [main]
   push:
@@ -14,7 +15,7 @@ permissions:
   contents: read
 
 env:
-  NODE_VERSION: "20"
+  NODE_VERSION: "24.10.0"
 
 jobs:
   lint:
@@ -44,7 +45,7 @@ jobs:
   test:
     name: Tests (unit + e2e)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
 
     steps:
       - name: Checkout
@@ -64,6 +65,17 @@ jobs:
 
       - name: Run e2e tests
         run: npm run test:e2e
+
+      - name: Run coverage (optional)
+        run: npm run -s test:cov --if-present
+
+      - name: Upload coverage artifact (optional)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage
+          if-no-files-found: ignore
 
   build:
     name: Build + Typecheck
@@ -89,46 +101,3 @@ jobs:
 
       - name: Type check
         run: npm run typecheck
-
-      - name: Upload build artifacts (optional)
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-output
-          path: |
-            dist
-            build
-          if-no-files-found: ignore
-
-  release:
-    name: Release (tag + GitHub release)
-    runs-on: ubuntu-latest
-    needs: [build]
-    timeout-minutes: 10
-
-    # 👇 Solo se ejecuta cuando se mergea en main (push a main)
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-
-    permissions:
-      contents: write
-
-    steps:
-      - name: Checkout (full history for tags)
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      # ✅ Recomendación: usar semantic-release para versionado + changelog + release automática
-      - name: Run semantic-release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx semantic-release
