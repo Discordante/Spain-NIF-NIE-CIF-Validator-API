@@ -1,6 +1,6 @@
 {
   "name": "spain-nif-nie-cif-validator-api",
-  "version": "1.0.0",
+  "version": "0.0.0",
   "description": "Simple and reliable API to validate Spanish fiscal identifiers: NIF, NIE, and CIF",
   "author": {
     "name": "discordante"
