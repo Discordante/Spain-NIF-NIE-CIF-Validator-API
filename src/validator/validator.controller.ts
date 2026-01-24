@@ -1,31 +1,14 @@
-import { Controller, Get, Query, BadRequestException, HttpCode, HttpStatus } from '@nestjs/common';
+import { BadRequestException, Controller, Get, HttpCode, HttpStatus, Query } from '@nestjs/common';
 import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+
 import { ValidatorService } from './validator.service';
-import { ValidationResponseDto, HealthResponseDto } from './dto/validation-response.dto';
+import { ValidationResponseDto } from './dto/validation-response.dto';
 import { ErrorResponseDto } from '../common/dto/error-response.dto';
 
 @ApiTags('Validator')
 @Controller({ version: '1' })
 export class ValidatorController {
   constructor(private readonly validatorService: ValidatorService) {}
-
-  @Get('health')
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({
-    summary: 'Health check endpoint',
-    description: 'Returns the service status. Use this for monitoring and uptime checks.',
-  })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Service is running',
-    type: HealthResponseDto,
-  })
-  health(): HealthResponseDto {
-    return {
-      status: 'ok',
-      timestamp: new Date().toISOString(),
-    };
-  }
 
   @Get('validate')
   @HttpCode(HttpStatus.OK)
