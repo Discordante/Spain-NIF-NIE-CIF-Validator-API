@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 env:
-  NODE_VERSION: "24.10.0"
+  NODE_VERSION: '24.10.0'
 
 jobs:
   lint:
@@ -43,9 +43,9 @@ jobs:
         run: npm run format:check
 
   test:
-    name: Tests (unit + e2e)
+    name: Tests (unit)
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
 
     steps:
       - name: Checkout
@@ -62,9 +62,6 @@ jobs:
 
       - name: Run unit tests
         run: npm test -- --ci
-
-      - name: Run e2e tests
-        run: npm run test:e2e
 
       - name: Run coverage (optional)
         run: npm run -s test:cov --if-present

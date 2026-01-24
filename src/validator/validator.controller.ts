@@ -35,11 +35,6 @@ export class ValidatorController {
     description: 'Missing value parameter',
     type: ErrorResponseDto,
   })
-  @ApiResponse({
-    status: HttpStatus.FORBIDDEN,
-    description: 'Access denied (not through RapidAPI)',
-    type: ErrorResponseDto,
-  })
   validate(@Query('value') value: string): ValidationResponseDto {
     if (!value) {
       throw new BadRequestException('Missing required parameter: value');

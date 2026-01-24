@@ -9,6 +9,7 @@ This Privacy Policy explains how {{LEGAL_NAME}} ("Provider", "we", "us", or "our
 ## 1. What Data We Process
 
 ### 1.1 Data you send to the API
+
 The Service may process the following data provided in API requests:
 
 - Fiscal identifiers: NIF, NIE, and CIF values
@@ -17,6 +18,7 @@ The Service may process the following data provided in API requests:
 We do not require names, addresses, emails, phone numbers, or any other personal information to use the Service.
 
 ### 1.2 Automatically collected data
+
 For security, reliability, and abuse prevention, we may process:
 
 - IP address and user agent (may be provided by RapidAPI or underlying infrastructure)
@@ -119,5 +121,5 @@ We may update this Privacy Policy from time to time. Updates become effective wh
 If you have questions about this Privacy Policy, contact:
 
 {{LEGAL_NAME}}  
-Email: diegocerratos@gmail.com 
+Email: diegocerratos@gmail.com
 Website: {{WEBSITE_URL}}

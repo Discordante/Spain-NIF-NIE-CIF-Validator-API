@@ -20,11 +20,11 @@ A simple, reliable, and fast API to validate Spanish fiscal identifiers: **NIF**
 
 ## ID Types Supported
 
-| Type | Description | Format | Example |
-|------|-------------|--------|---------|
-| **NIF** | Numero de Identificacion Fiscal | 8 digits + 1 control letter | `12345678Z` |
-| **NIE** | Numero de Identidad de Extranjero | X/Y/Z + 7 digits + 1 control letter | `X1234567L` |
-| **CIF** | Codigo de Identificacion Fiscal | Letter + 7 digits + control (letter or digit) | `A58818501` |
+| Type    | Description                       | Format                                        | Example     |
+| ------- | --------------------------------- | --------------------------------------------- | ----------- |
+| **NIF** | Numero de Identificacion Fiscal   | 8 digits + 1 control letter                   | `12345678Z` |
+| **NIE** | Numero de Identidad de Extranjero | X/Y/Z + 7 digits + 1 control letter           | `X1234567L` |
+| **CIF** | Codigo de Identificacion Fiscal   | Letter + 7 digits + control (letter or digit) | `A58818501` |
 
 ## Endpoints
 
@@ -33,6 +33,7 @@ A simple, reliable, and fast API to validate Spanish fiscal identifiers: **NIF**
 Health check endpoint for monitoring.
 
 **Response:**
+
 ```json
 {
   "status": "ok",
@@ -50,6 +51,7 @@ Validates a Spanish fiscal identifier.
 | `value` | string | Yes | The fiscal ID to validate |
 
 **Success Response (200):**
+
 ```json
 {
   "input": "12345678Z",
@@ -62,6 +64,7 @@ Validates a Spanish fiscal identifier.
 ```
 
 **Error Response (400):**
+
 ```json
 {
   "statusCode": 400,
@@ -85,9 +88,11 @@ Validates a Spanish fiscal identifier.
 ## Usage Examples
 
 ### Valid NIF
+
 ```bash
 curl "http://localhost:3000/v1/validate?value=12345678Z"
 ```
+
 ```json
 {
   "input": "12345678Z",
@@ -100,9 +105,11 @@ curl "http://localhost:3000/v1/validate?value=12345678Z"
 ```
 
 ### Valid NIE with normalization
+
 ```bash
 curl "http://localhost:3000/v1/validate?value=x-1234567-l"
 ```
+
 ```json
 {
   "input": "x-1234567-l",
@@ -115,9 +122,11 @@ curl "http://localhost:3000/v1/validate?value=x-1234567-l"
 ```
 
 ### Valid CIF
+
 ```bash
 curl "http://localhost:3000/v1/validate?value=A58818501"
 ```
+
 ```json
 {
   "input": "A58818501",
@@ -130,9 +139,11 @@ curl "http://localhost:3000/v1/validate?value=A58818501"
 ```
 
 ### Invalid NIF (wrong control letter)
+
 ```bash
 curl "http://localhost:3000/v1/validate?value=12345678A"
 ```
+
 ```json
 {
   "input": "12345678A",
@@ -217,9 +228,9 @@ npm run typecheck     # TypeScript check
 
 ### Environment Variables
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `PORT` | Server port | `3000` |
+| Variable                | Description                        | Default                      |
+| ----------------------- | ---------------------------------- | ---------------------------- |
+| `PORT`                  | Server port                        | `3000`                       |
 | `RAPIDAPI_PROXY_SECRET` | RapidAPI proxy secret for security | (none - allows all requests) |
 
 ### RapidAPI Security
@@ -251,6 +262,7 @@ CMD ["node", "dist/main"]
 ```
 
 Build and run:
+
 ```bash
 npm run build
 docker build -t spain-validator-api .
@@ -266,21 +278,22 @@ When listing on RapidAPI:
 3. Set the same secret as `RAPIDAPI_PROXY_SECRET` in your deployment
 
 RapidAPI will handle:
+
 - API key authentication
 - Rate limiting per plan
 - Billing and subscriptions
 
 ## Validation Reasons
 
-| Reason | Description |
-|--------|-------------|
-| `OK` | The ID is valid |
-| `Invalid length` | Input too short or too long |
-| `Unrecognized format` | Input doesn't match NIF/NIE/CIF patterns |
-| `Invalid control letter` | Control character doesn't match (NIF/NIE) |
-| `Invalid control character` | Control character doesn't match (CIF) |
-| `Invalid NIE prefix` | NIE doesn't start with X, Y, or Z |
-| `Invalid organization type` | CIF has invalid first letter |
+| Reason                      | Description                               |
+| --------------------------- | ----------------------------------------- |
+| `OK`                        | The ID is valid                           |
+| `Invalid length`            | Input too short or too long               |
+| `Unrecognized format`       | Input doesn't match NIF/NIE/CIF patterns  |
+| `Invalid control letter`    | Control character doesn't match (NIF/NIE) |
+| `Invalid control character` | Control character doesn't match (CIF)     |
+| `Invalid NIE prefix`        | NIE doesn't start with X, Y, or Z         |
+| `Invalid organization type` | CIF has invalid first letter              |
 
 ## Contributing
 
